@@ -52,9 +52,9 @@
 .wallet-view-modal .wallet-view-actions .btn{min-height:48px;font-size:13px}
 .wallet-view-modal .lookup-section{margin-top:12px}
 .wallet-view-modal .lookup-balance-row{justify-content:flex-start}
-.wallet-view-modal .lookup-balance-row b{min-width:110px;text-align:right;color:var(--gold-2)}
-.wallet-view-modal .lookup-balance-row span{flex:1}
+.wallet-view-modal .lookup-balance-row b{min-width:110px;text-align:right;color:var(--text)}
+.wallet-view-modal .lookup-balance-row span{flex:1;font-weight:700;color:#d7e2f2}
 .wallet-view-modal .lookup-claimable-top{justify-content:flex-start}
-.wallet-view-modal .lookup-claimable-top b{min-width:110px;text-align:right}
-.wallet-view-modal .lookup-claimable-top span{flex:1}
+.wallet-view-modal .lookup-claimable-top b{min-width:110px;text-align:right;color:var(--text)}
+.wallet-view-modal .lookup-claimable-top span{flex:1;font-weight:700;color:#d7e2f2}
 .wallet-view-modal .lookup-footer{padding-bottom:6px}
