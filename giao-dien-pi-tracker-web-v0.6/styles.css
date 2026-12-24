@@ -66,3 +66,20 @@
 .wallet-view-modal .modal-head h2{display:flex;align-items:center;min-height:42px;font-size:18px;letter-spacing:-.35px}
 .wallet-view-brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-size:18px;font-weight:800;letter-spacing:-.35px}
 .wallet-view-brand img{display:block;width:40px;height:40px;object-fit:cover;border-radius:11px;box-shadow:0 4px 14px #0006}
+
+
+/* Centered dialogs for adding/editing wallets and wallet options. */
+.modal-backdrop.modal-centered-backdrop{align-items:center;justify-content:center;padding:18px}
+.modal.modal-centered{width:100%;max-width:520px;max-height:min(86dvh,720px);margin:auto;border-radius:22px;overflow-y:auto;overscroll-behavior:contain}
+.modal-centered .modal-head{margin-bottom:16px}
+.modal-centered .field{margin:16px 0}
+.modal-centered .field span{font-size:13px}
+.modal-centered .field input{min-height:48px;font-size:14px}
+.modal-centered .btn{min-height:46px;font-size:13px}
+
+/* Settings use the same full-screen branded layout as wallet lookup. */
+.wallet-view-modal .setting-row{padding:17px 2px;border-bottom:1px solid var(--line)}
+.wallet-view-modal .setting-row b{display:block;font-size:16px;line-height:1.45;font-weight:750}
+.wallet-view-modal .setting-row p{font-size:14px;line-height:1.75;margin:7px 0 12px;color:#b5c3d7}
+.wallet-view-modal .setting-row .btn{min-height:46px;font-size:14px;padding:13px 16px}
+.wallet-view-modal .setting-row a{display:inline-block;font-size:14px;font-weight:650;padding:4px 0}
