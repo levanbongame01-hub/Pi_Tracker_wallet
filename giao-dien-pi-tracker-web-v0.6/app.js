@@ -28,8 +28,8 @@ function describePredicate(p,negated=false){
   return (negated?"Chỉ có thể nhận sau ":"Có thể nhận trước ")+duration+" kể từ thời điểm tạo khoản (Horizon không cung cấp đủ mốc tạo để tính giờ chính xác).";
  }
  if(p.not)return describePredicate(p.not,!negated);
- if(Array.isArray(p.and))return p.and.map(x=>describePredicate(x,negated)).join(" Và ");
- if(Array.isArray(p.or))return p.or.map(x=>describePredicate(x,negated)).join(" Hoặc ");
+ if(Array.isArray(p.and))return p.and.map(x=>describePredicate(x,negated)).join(negated?" Hoặc ":" Và ");
+ if(Array.isArray(p.or))return p.or.map(x=>describePredicate(x,negated)).join(negated?" Và ":" Hoặc ");
  return "Điều kiện nhận phức hợp; xem chi tiết trên blockchain.";
 }
 async function fetchClaimableBalances(address){
