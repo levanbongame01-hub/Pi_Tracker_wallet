@@ -42,3 +42,10 @@ Blockexplorer được mở tại `https://blockexplorer.minepi.com/mainnet/`.
 - Search is case-insensitive and Vietnamese diacritic-insensitive for wallet names and addresses.
 - Service worker v7 uses network-first fetching, immediate activation and cleanup of old Pi Tracker caches. IndexedDB and localStorage are not cleared.
 - Direct browser lookup depends on Horizon CORS. If blocked, the app reports the issue and does not proxy through Cloudflare.
+
+
+## Pi Tracker v0.7 — Claimable Balance
+- Adds a second direct browser-to-Horizon request to `/claimable_balances?claimant=<wallet>&limit=200&order=desc` whenever a wallet is queried. The request uses `cache: "no-store"` and is not routed through the Cloudflare Worker or stored in D1.
+- Displays public claimable balance records, asset, amount, record ID, and readable time predicates where possible. Relative predicates are shown as relative conditions when Horizon does not provide enough information to calculate an exact unlock time.
+- Claimable balances are not presented as the wallet's full staking, deposit, or app-specific locked balance. Claimable lookup errors are isolated and do not hide a successful account-balance response.
+- Direct browser access remains subject to Pi Horizon CORS policy and must be tested from the deployed website/browser.
