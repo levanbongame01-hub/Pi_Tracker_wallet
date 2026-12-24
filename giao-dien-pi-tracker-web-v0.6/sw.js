@@ -1,5 +1,6 @@
-const CACHE="pi-tracker-v6";
-const CORE=["/","/index.html","/styles.css","/app.js","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/pi-tracker-logo.webp"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
-self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(u.pathname.startsWith("/api/"))return;e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(e.request.method==="GET"&&r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;})));});
+const CACHE_NAME="pi-tracker-v7";
+const CORE_ASSETS=["/","/index.html","/styles.css","/app.js","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/pi-tracker-logo.webp"];
+self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(CORE_ASSETS);await self.skipWaiting();})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("pi-tracker-")&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})()));
+self.addEventListener("message",event=>{if(event.data==="SKIP_WAITING")self.skipWaiting();});
+self.addEventListener("fetch",event=>{const req=event.request,url=new URL(req.url);if(req.method!=="GET"||url.origin!==self.location.origin||url.pathname.startsWith("/api/"))return;if(req.mode==="navigate"){event.respondWith((async()=>{try{const fresh=await fetch(req,{cache:"no-store"});if(fresh.ok){const c=await caches.open(CACHE_NAME);c.put("/index.html",fresh.clone());}return fresh;}catch{const c=await caches.open(CACHE_NAME);return (await c.match("/index.html"))||Response.error();}})());return;}event.respondWith((async()=>{try{const fresh=await fetch(req,{cache:"no-cache"});if(fresh.ok){const c=await caches.open(CACHE_NAME);c.put(req,fresh.clone());}return fresh;}catch{const c=await caches.open(CACHE_NAME);return (await c.match(req))||Response.error();}})());});
