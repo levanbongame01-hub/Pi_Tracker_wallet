@@ -9,21 +9,64 @@ function shortAddress(a){if(a.length<=18)return a;return `${a.slice(0,7)}...${a.
 function normalizeAddress(v){return String(v||"").replace(/\s+/g,"").toLowerCase();}
 function normalizeSearch(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().trim();}
 function formatAmount(v){const n=Number(v);return Number.isFinite(n)?n.toLocaleString("vi-VN",{maximumFractionDigits:7}):"—";}
+function formatClaimableAsset(asset){
+ if(!asset||asset==="native")return "Pi";
+ const parts=String(asset).split(":");
+ return parts.length>1?parts[0]+" · "+parts[1].slice(0,8)+"…":String(asset);
+}
+function describePredicate(p,negated=false){
+ if(!p||typeof p!=="object")return "Không có thông tin điều kiện nhận.";
+ if(Object.prototype.hasOwnProperty.call(p,"unconditional"))return p.unconditional?(negated?"Không được nhận theo điều kiện này.":"Có thể nhận không phụ thuộc thời gian."):"Điều kiện không xác định.";
+ if(p.absBefore){
+  const d=new Date(p.absBefore);
+  const when=Number.isNaN(d.getTime())?p.absBefore:d.toLocaleString("vi-VN",{dateStyle:"medium",timeStyle:"short"});
+  return (negated?"Chỉ có thể nhận sau ":"Có thể nhận trước ")+when+".";
+ }
+ if(p.relBefore){
+  const seconds=Number(p.relBefore);
+  const duration=Number.isFinite(seconds)?(seconds>=86400?formatAmount(seconds/86400)+" ngày":seconds>=3600?formatAmount(seconds/3600)+" giờ":formatAmount(seconds/60)+" phút"):String(p.relBefore)+" giây";
+  return (negated?"Chỉ có thể nhận sau ":"Có thể nhận trước ")+duration+" kể từ thời điểm tạo khoản (Horizon không cung cấp đủ mốc tạo để tính giờ chính xác).";
+ }
+ if(p.not)return describePredicate(p.not,!negated);
+ if(Array.isArray(p.and))return p.and.map(x=>describePredicate(x,negated)).join(" Và ");
+ if(Array.isArray(p.or))return p.or.map(x=>describePredicate(x,negated)).join(" Hoặc ");
+ return "Điều kiện nhận phức hợp; xem chi tiết trên blockchain.";
+}
+async function fetchClaimableBalances(address){
+ const url="https://api.mainnet.minepi.com/claimable_balances?claimant="+encodeURIComponent(address)+"&limit=200&order=desc";
+ try{
+  const response=await fetch(url,{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  const records=data&&data._embedded&&Array.isArray(data._embedded.records)?data._embedded.records:[];
+  return {ok:true,records};
+ }catch(error){return {ok:false,error:error&&error.message?error.message:"Lỗi kết nối"};}
+}
+function renderClaimableSection(result){
+ if(!result.ok)return '<div class="lookup-section lookup-claimables"><div class="lookup-section-title">KHOẢN CÓ THỂ NHẬN (CLAIMABLE)</div><p>Không thể đọc danh sách claimable từ Pi Horizon ('+escapeHtml(result.error)+'). Số dư tài khoản vẫn được hiển thị độc lập.</p></div>';
+ if(!result.records.length)return '<div class="lookup-section lookup-claimables"><div class="lookup-section-title">KHOẢN CÓ THỂ NHẬN (CLAIMABLE)</div><p>Horizon hiện không trả về khoản claimable nào gắn với địa chỉ ví này.</p></div>';
+ const items=result.records.map(record=>{
+  const claimant=(record.claimants||[]).find(c=>c.destination);
+  const condition=claimant?describePredicate(claimant.predicate):"Không đọc được điều kiện nhận.";
+  return '<div class="lookup-claimable-row"><div class="lookup-claimable-top"><span>'+escapeHtml(formatClaimableAsset(record.asset))+'</span><b>'+formatAmount(record.amount)+'</b></div><div class="lookup-claimable-condition">'+escapeHtml(condition)+'</div><div class="lookup-claimable-id">ID: '+escapeHtml(String(record.id||"").slice(0,18))+'…</div></div>';
+ }).join("");
+ return '<div class="lookup-section lookup-claimables"><div class="lookup-section-title">KHOẢN CÓ THỂ NHẬN (CLAIMABLE)</div>'+items+'<p class="lookup-claimable-note">Đây là các khoản claimable trên ledger mà địa chỉ ví được liệt kê là claimant; điều kiện có thể phụ thuộc thời gian hoặc logic khác. Không đồng nghĩa với toàn bộ Pi/token đang staking, khóa hoặc đặt cọc trong ứng dụng.</p></div>';
+}
 async function lookupWallet(w){
  openModal("Đang tra cứu ví",'<div class="lookup-loading"><span class="lookup-spinner"></span><b>Đang đọc dữ liệu từ Pi Horizon…</b><p>Yêu cầu gửi trực tiếp từ trình duyệt. Dữ liệu không lưu vào danh sách ví.</p></div>');
- const requestedAt=new Date();
  try{
   const response=await fetch("https://api.mainnet.minepi.com/accounts/"+encodeURIComponent(w.address),{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});
   if(!response.ok){if(response.status===404)throw new Error("Không tìm thấy tài khoản trên Pi Horizon.");throw new Error("Pi Horizon trả về lỗi HTTP "+response.status+".");}
   const account=await response.json();if(!account||!Array.isArray(account.balances))throw new Error("Dữ liệu tài khoản trả về không đúng định dạng Horizon.");
+  const claimables=await fetchClaimableBalances(w.address);
   const balances=account.balances.map(b=>({label:b.asset_type==="native"?"Pi":(b.asset_code||"Token")+(b.asset_issuer?" · "+String(b.asset_issuer).slice(0,8)+"…":""),amount:b.balance||"0",native:b.asset_type==="native"})).sort((x,y)=>Number(y.native)-Number(x.native));
   const rows=balances.length?balances.map(b=>'<div class="lookup-balance-row"><span>'+escapeHtml(b.label)+'</span><b>'+formatAmount(b.amount)+'</b></div>').join(""):'<p class="muted">Horizon không trả về số dư tài sản nào.</p>';
   const stamp=new Date().toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"medium"});
-  openModal("Kết quả tra cứu",'<div class="lookup-account"><b>'+escapeHtml(w.name)+'</b><span>'+escapeHtml(shortAddress(w.address))+'</span></div><div class="lookup-section"><div class="lookup-section-title">SỐ DƯ TRÊN BLOCKCHAIN</div>'+rows+'</div><div class="lookup-section lookup-limits"><div class="lookup-section-title">KHOẢN KHÓA / ĐẶT CỌC</div><p>Pi Horizon không cung cấp trường dữ liệu chuẩn để xác định đầy đủ số Pi/token đang khóa, đặt cọc hoặc thời điểm mở khóa của ứng dụng. Pi Tracker không tự suy đoán các khoản này.</p><p class="muted">Token chỉ hiển thị khi Horizon trả về trong danh sách số dư tài khoản.</p></div><div class="lookup-footer">Lần truy vấn: '+stamp+'<br>Dữ liệu chỉ hiển thị tạm thời, không lưu vào thiết bị hoặc máy chủ Pi Tracker.</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-explorer">Mở Blockexplorer</button></div>');
+  openModal("Kết quả tra cứu",'<div class="lookup-account"><b>'+escapeHtml(w.name)+'</b><span>'+escapeHtml(shortAddress(w.address))+'</span></div><div class="lookup-section"><div class="lookup-section-title">SỐ DƯ TRÊN BLOCKCHAIN</div>'+rows+'</div>'+renderClaimableSection(claimables)+'<div class="lookup-section lookup-limits"><div class="lookup-section-title">CÁC KHOẢN KHÓA / ĐẶT CỌC KHÁC</div><p>Pi Horizon chỉ cho biết các khoản claimable công khai theo claimant. API không cung cấp đầy đủ số dư staking, đặt cọc hoặc khóa riêng của từng ứng dụng và smart contract.</p><p class="muted">Pi Tracker không tự suy đoán hoặc cộng khoản claimable vào số dư khả dụng.</p></div><div class="lookup-footer">Lần truy vấn: '+stamp+'<br>Dữ liệu chỉ hiển thị tạm thời, không lưu vào thiết bị hoặc máy chủ Pi Tracker.</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-explorer">Mở Blockexplorer</button></div>');
   $("lookup-close").onclick=closeModal;$("lookup-explorer").onclick=()=>window.open(EXPLORER+"accounts/"+encodeURIComponent(w.address),"_blank","noopener");
  }catch(error){
   const stamp=new Date().toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"medium"});
-  openModal("Không thể tra cứu",'<div class="lookup-error"><b>Không lấy được dữ liệu mới từ Pi Horizon.</b><p>'+escapeHtml(error.message||"Lỗi kết nối không xác định.")+'</p><p>Nếu trình duyệt báo CORS hoặc NetworkError, có thể Horizon không cho phép truy vấn trực tiếp từ trang web này. Pi Tracker không chuyển yêu cầu qua Cloudflare và không hiển thị dữ liệu cũ thay thế.</p></div><div class="lookup-footer">Thời điểm thử: '+stamp+'</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-retry">Thử lại</button></div>');
+  openModal("Không thể tra cứu",'<div class="lookup-error"><b>Không lấy được dữ liệu tài khoản mới từ Pi Horizon.</b><p>'+escapeHtml(error.message||"Lỗi kết nối không xác định.")+'</p><p>Nếu trình duyệt báo CORS hoặc NetworkError, có thể Horizon không cho phép truy vấn trực tiếp từ trang web này. Pi Tracker không chuyển yêu cầu qua Cloudflare và không hiển thị dữ liệu cũ thay thế.</p></div><div class="lookup-footer">Thời điểm thử: '+stamp+'</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-retry">Thử lại</button></div>');
   $("lookup-close").onclick=closeModal;$("lookup-retry").onclick=()=>lookupWallet(w);
  }
 }
