@@ -19,3 +19,14 @@
 
 /* Pi Tracker v0.7 - live Horizon lookup */
 .lookup-loading,.lookup-error{padding:12px 2px;color:var(--text);font-size:12px;line-height:1.65}.lookup-loading p,.lookup-error p{color:var(--muted);margin:7px 0 0}.lookup-spinner{display:block;width:25px;height:25px;border:3px solid #ffffff25;border-top-color:var(--gold);border-radius:50%;animation:lookup-spin .8s linear infinite;margin-bottom:13px}@keyframes lookup-spin{to{transform:rotate(360deg)}}.lookup-account{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0e192a}.lookup-account b{font-size:14px}.lookup-account span{font-size:10px;color:var(--muted);word-break:break-all}.lookup-section{margin-top:13px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#111d30}.lookup-section-title{font-size:9px;letter-spacing:1.1px;font-weight:800;color:var(--gold);margin-bottom:9px}.lookup-balance-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff10;font-size:12px}.lookup-balance-row:last-child{border-bottom:0}.lookup-balance-row b{font-size:13px;font-variant-numeric:tabular-nums}.lookup-limits p{font-size:11px;line-height:1.65;margin:6px 0;color:#d0d9e7}.lookup-limits p.muted{color:var(--muted)}.lookup-footer{font-size:9px;line-height:1.7;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}
+
+
+/* Pi Tracker v0.7 - public claimable balance details */
+.lookup-claimable-row{padding:10px 0;border-bottom:1px solid #ffffff12}
+.lookup-claimable-row:last-of-type{border-bottom:0}
+.lookup-claimable-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px}
+.lookup-claimable-top span{color:#d7e2f2;font-weight:700}
+.lookup-claimable-top b{color:var(--gold-2);font-size:13px;font-variant-numeric:tabular-nums}
+.lookup-claimable-condition{font-size:10px;line-height:1.6;color:#c3d0e2;margin-top:5px}
+.lookup-claimable-id{font-size:8px;color:#8294ad;margin-top:4px;overflow-wrap:anywhere}
+.lookup-claimable-note,.lookup-claimables>p{font-size:10px;line-height:1.65;color:var(--muted);margin:9px 0 0}
