@@ -83,3 +83,7 @@
 .wallet-view-modal .setting-row p{font-size:14px;line-height:1.75;margin:7px 0 12px;color:#b5c3d7}
 .wallet-view-modal .setting-row .btn{min-height:46px;font-size:14px;padding:13px 16px}
 .wallet-view-modal .setting-row a{display:inline-block;font-size:14px;font-weight:650;padding:4px 0}
+
+/* Logo navigation affordance */
+.welcome-brand img,.brand-lockup img,.wallet-view-brand img{cursor:pointer}
+.welcome-brand img:focus-visible,.brand-lockup img:focus-visible,.wallet-view-brand img:focus-visible{outline:2px solid var(--gold-2);outline-offset:4px}
