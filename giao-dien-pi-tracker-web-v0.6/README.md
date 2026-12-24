@@ -32,3 +32,13 @@ Blockexplorer được mở tại `https://blockexplorer.minepi.com/mainnet/`.
 - Compact wallet rows: readable wallet names, shortened addresses, tighter spacing, and accessible action controls.
 - Preserved the two bottom navigation buttons and sticky search toolbar.
 - Service worker cache bumped to v6 to ensure the updated interface is fetched.
+
+
+## Pi Tracker v0.7
+- Replaced the main per-wallet Copy action with a fresh, read-only browser request to the public Pi Horizon account endpoint. Lookup results are temporary and are not sent to the Pi Tracker Cloudflare Worker or stored in the wallet database.
+- Displays Pi and other balance assets returned by Horizon. Horizon does not expose complete app-specific lock/deposit positions or unlock schedules; the UI states this limitation rather than estimating values.
+- Uses no-store requests and shows a clear error on failure; previous results are never reused.
+- Prevents duplicate addresses in the loaded wallet list after whitespace removal and case-insensitive comparison. Editing a wallet may retain its own address.
+- Search is case-insensitive and Vietnamese diacritic-insensitive for wallet names and addresses.
+- Service worker v7 uses network-first fetching, immediate activation and cleanup of old Pi Tracker caches. IndexedDB and localStorage are not cleared.
+- Direct browser lookup depends on Horizon CORS. If blocked, the app reports the issue and does not proxy through Cloudflare.
