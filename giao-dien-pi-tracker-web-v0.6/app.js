@@ -36,30 +36,31 @@ async function fetchClaimableBalances(address){
 function renderClaimableSection(result){
  if(!result.ok)return '<div class="lookup-section lookup-claimables"><div class="lookup-section-title">KHOẢN KHÓA / ĐẶT CỌC</div><p>Không tải được dữ liệu khóa công khai.</p></div>';
  if(!result.records.length)return '<div class="lookup-section lookup-claimables"><div class="lookup-section-title">KHOẢN KHÓA / ĐẶT CỌC</div><p>Không có khoản khóa công khai.</p></div>';
- const items=result.records.map(record=>{const claimant=(record.claimants||[]).find(c=>c.destination);const unlock=claimant?getUnlockInfo(claimant.predicate):"Thời gian mở khóa: chưa xác định";return '<div class="lookup-claimable-row"><div class="lookup-claimable-top"><span>'+escapeHtml(formatClaimableAsset(record.asset))+'</span><b>'+formatAmount(record.amount)+'</b></div><div class="lookup-claimable-condition">'+escapeHtml(unlock)+'</div></div>';}).join("");
+ const items=result.records.map(record=>{const claimant=(record.claimants||[]).find(c=>c.destination);const unlock=claimant?getUnlockInfo(claimant.predicate):"Thời gian mở khóa: chưa xác định";return '<div class="lookup-claimable-row"><div class="lookup-claimable-top"><b>'+formatAmount(record.amount)+'</b><span>'+escapeHtml(formatClaimableAsset(record.asset))+'</span></div><div class="lookup-claimable-condition">'+escapeHtml(unlock)+'</div></div>';}).join("");
  return '<div class="lookup-section lookup-claimables"><div class="lookup-section-title">KHOẢN KHÓA / ĐẶT CỌC</div>'+items+'<p class="lookup-claimable-note">Chỉ hiển thị khoản khóa công khai trên blockchain.</p></div>';
 }
 async function lookupWallet(w){
- openModal("Đang tra cứu ví",'<div class="lookup-loading"><span class="lookup-spinner"></span><b>Đang đọc dữ liệu từ Pi Horizon…</b><p>Yêu cầu gửi trực tiếp từ trình duyệt. Dữ liệu không lưu vào danh sách ví.</p></div>');
+ openWalletScreen("Đang tra cứu ví",'<div class="lookup-loading"><span class="lookup-spinner"></span><b>Đang đọc dữ liệu từ Pi Horizon…</b><p>Yêu cầu gửi trực tiếp từ trình duyệt. Dữ liệu không lưu vào danh sách ví.</p></div>');
  try{
   const response=await fetch("https://api.mainnet.minepi.com/accounts/"+encodeURIComponent(w.address),{method:"GET",cache:"no-store",headers:{Accept:"application/json"}});
   if(!response.ok){if(response.status===404)throw new Error("Không tìm thấy tài khoản trên Pi Horizon.");throw new Error("Pi Horizon trả về lỗi HTTP "+response.status+".");}
   const account=await response.json();if(!account||!Array.isArray(account.balances))throw new Error("Dữ liệu tài khoản trả về không đúng định dạng Horizon.");
   const claimables=await fetchClaimableBalances(w.address);
   const balances=account.balances.map(b=>({label:b.asset_type==="native"?"Pi":(b.asset_code||"Token")+(b.asset_issuer?" · "+String(b.asset_issuer).slice(0,8)+"…":""),amount:b.balance||"0",native:b.asset_type==="native"})).sort((x,y)=>Number(y.native)-Number(x.native));
-  const rows=balances.length?balances.map(b=>'<div class="lookup-balance-row"><span>'+escapeHtml(b.label)+'</span><b>'+formatAmount(b.amount)+'</b></div>').join(""):'<p class="muted">Horizon không trả về số dư tài sản nào.</p>';
+  const rows=balances.length?balances.map(b=>'<div class="lookup-balance-row"><b>'+formatAmount(b.amount)+'</b><span>'+escapeHtml(b.label)+'</span></div>').join(""):'<p class="muted">Horizon không trả về số dư tài sản nào.</p>';
   const stamp=new Date().toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"medium"});
-  openModal("Kết quả tra cứu",'<div class="lookup-account"><b>'+escapeHtml(w.name)+'</b><span>'+escapeHtml(shortAddress(w.address))+'</span></div><div class="lookup-section"><div class="lookup-section-title">SỐ DƯ</div>'+rows+'</div>'+renderClaimableSection(claimables)+'<div class="lookup-footer">Cập nhật: '+stamp+'</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-explorer">Mở Blockexplorer</button></div>');
-  $("lookup-close").onclick=closeModal;$("lookup-explorer").onclick=()=>window.open(EXPLORER+"accounts/"+encodeURIComponent(w.address),"_blank","noopener");
+  openWalletScreen("Ví",'<div class="lookup-account"><b>'+escapeHtml(w.name)+'</b><span>'+escapeHtml(shortAddress(w.address))+'</span></div><div class="lookup-section"><div class="lookup-section-title">SỐ DƯ</div>'+rows+'</div>'+renderClaimableSection(claimables)+'<div class="lookup-footer">Cập nhật: '+stamp+'</div><div class="modal-actions wallet-view-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-explorer">Blockexplorer</button></div>');
+  $("modal-close").classList.add("hidden");$("lookup-close").onclick=closeModal;$("lookup-explorer").onclick=()=>window.open(EXPLORER+"accounts/"+encodeURIComponent(w.address),"_blank","noopener");
  }catch(error){
   const stamp=new Date().toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"medium"});
-  openModal("Không thể tra cứu",'<div class="lookup-error"><b>Không lấy được dữ liệu tài khoản mới từ Pi Horizon.</b><p>'+escapeHtml(error.message||"Lỗi kết nối không xác định.")+'</p><p>Nếu trình duyệt báo CORS hoặc NetworkError, có thể Horizon không cho phép truy vấn trực tiếp từ trang web này. Pi Tracker không chuyển yêu cầu qua Cloudflare và không hiển thị dữ liệu cũ thay thế.</p></div><div class="lookup-footer">Thời điểm thử: '+stamp+'</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-retry">Thử lại</button></div>');
+  openWalletScreen("Không thể tra cứu",'<div class="lookup-error"><b>Không lấy được dữ liệu tài khoản mới từ Pi Horizon.</b><p>'+escapeHtml(error.message||"Lỗi kết nối không xác định.")+'</p><p>Nếu trình duyệt báo CORS hoặc NetworkError, có thể Horizon không cho phép truy vấn trực tiếp từ trang web này. Pi Tracker không chuyển yêu cầu qua Cloudflare và không hiển thị dữ liệu cũ thay thế.</p></div><div class="lookup-footer">Thời điểm thử: '+stamp+'</div><div class="modal-actions"><button class="btn" id="lookup-close">Đóng</button><button class="btn primary" id="lookup-retry">Thử lại</button></div>');
   $("lookup-close").onclick=closeModal;$("lookup-retry").onclick=()=>lookupWallet(w);
  }
 }
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
-function openModal(title,html){$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal-backdrop").classList.remove("hidden");}
-function closeModal(){$("modal-backdrop").classList.add("hidden");}
+function openModal(title,html){$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal-backdrop").classList.remove("hidden");$("modal-backdrop").classList.remove("wallet-view-backdrop");$("modal").classList.remove("wallet-view-modal");}
+function openWalletScreen(title,html){openModal(title,html);$("modal-backdrop").classList.add("wallet-view-backdrop");$("modal").classList.add("wallet-view-modal");}
+function closeModal(){$("modal-backdrop").classList.add("hidden");$("modal-backdrop").classList.remove("wallet-view-backdrop");$("modal").classList.remove("wallet-view-modal");}
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:"id"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function localAll(){const d=await db();return new Promise((res,rej)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
 async function localPut(w){const d=await db();return new Promise((res,rej)=>{const r=d.transaction(STORE,"readwrite").objectStore(STORE).put(w);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
