@@ -30,3 +30,13 @@
 .lookup-claimable-condition{font-size:10px;line-height:1.6;color:#c3d0e2;margin-top:5px}
 .lookup-claimable-id{font-size:8px;color:#8294ad;margin-top:4px;overflow-wrap:anywhere}
 .lookup-claimable-note,.lookup-claimables>p{font-size:10px;line-height:1.65;color:var(--muted);margin:9px 0 0}
+
+
+/* Icon-only wallet actions: Ví · Tra cứu · Tùy chọn */
+.row-actions{gap:6px}
+.row-action-btn{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;border-radius:11px;display:grid;place-items:center;background:#1b2a41}
+.row-action-btn .action-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row-action-btn.wallet-action{border-color:#8a6a32;background:#3a3020;color:#ffdb88}
+.row-action-btn.explorer-action{border-color:#365d82;background:#1a3450;color:#a9d1ff}
+.row-action-btn.more-action{border-color:#465671;background:#222e43;color:#d5deec}
+@media(max-width:390px){.row-actions{gap:4px}.row-action-btn{width:39px;min-width:39px;height:40px;min-height:40px}.row-action-btn .action-icon{width:19px;height:19px}}
