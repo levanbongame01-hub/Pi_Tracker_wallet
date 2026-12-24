@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Pi Tracker — quản lý và tra cứu địa chỉ ví nhanh chóng, an toàn.">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Pi Tracker</title>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main id="app" class="app-shell">
+    <section id="welcome" class="welcome hidden">
+      <div class="welcome-brand"><img src="/icons/icon-512.png" alt="Biểu tượng Pi Tracker"><span class="brand-status"><i></i> WALLET MANAGEMENT</span></div>
+      <p class="eyebrow">QUẢN LÝ · TRA CỨU · ĐỒNG BỘ</p>
+      <h1>Pi Tracker</h1>
+      <p class="muted intro">Quản lý tên và địa chỉ ví trong một không gian gọn gàng. Tra cứu nhanh trên Blockexplorer.</p>
+      <button id="start-local" class="choice-card"><span class="choice-icon">▣</span><span class="choice-copy"><b>Dùng trên thiết bị này</b><small>Lưu danh sách ví riêng trên thiết bị</small></span><span class="chevron">›</span></button>
+      <button id="start-sync" class="choice-card"><span class="choice-icon">⇄</span><span class="choice-copy"><b>Đồng bộ nhiều thiết bị</b><small>Kết nối hoặc tạo kho dữ liệu đồng bộ</small></span><span class="chevron">›</span></button>
+      <p class="privacy-note"><span>◆</span> Không yêu cầu mật khẩu hay khóa riêng tư của ví.</p>
+    </section>
+
+    <section id="main-view" class="main-view hidden">
+      <header class="topbar">
+        <div class="brand-lockup"><img src="/icons/icon-192.png" alt=""><div><div class="eyebrow">WALLET MANAGEMENT</div><h1>Pi Tracker</h1></div></div>
+        <button id="settings-btn" class="icon-btn" aria-label="Cài đặt" title="Cài đặt">⚙</button>
+      </header>
+      <div class="toolbar-row">
+        <label class="searchbox"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Tìm tên hoặc địa chỉ ví..." autocomplete="off" aria-label="Tìm ví"></label>
+        <button id="add-btn" class="add-btn" aria-label="Thêm ví" title="Thêm ví">＋</button>
+      </div>
+      <div class="list-meta"><span id="wallet-count">0 ví đã lưu</span><span id="mode-label">Lưu trên thiết bị</span></div>
+      <section id="wallet-list" class="wallet-list" aria-live="polite"></section>
+      <section id="empty-state" class="empty-state"><div class="empty-art">⌕</div><b>Chưa có ví nào</b><p>Thêm tên và địa chỉ ví để bắt đầu quản lý, tra cứu nhanh chóng.</p><button id="empty-add" class="primary-btn">＋ Thêm địa chỉ ví</button></section>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Công cụ">
+    <button id="nav-add" class="nav-item"><span>＋</span><b>Thêm địa chỉ ví</b></button>
+    <button id="nav-list" class="nav-item active"><span>▤</span><b>Ví đã lưu</b></button>
+  </nav>
+  <div id="modal-backdrop" class="modal-backdrop hidden"><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="icon-btn" aria-label="Đóng">×</button></div><div id="modal-content"></div></section></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
