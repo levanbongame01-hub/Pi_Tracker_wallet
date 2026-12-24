@@ -59,7 +59,7 @@ async function lookupWallet(w){
 }
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),2400);}
 function openModal(title,html){$("modal-title").textContent=title;$("modal-content").innerHTML=html;$("modal-backdrop").classList.remove("hidden");$("modal-backdrop").classList.remove("wallet-view-backdrop");$("modal").classList.remove("wallet-view-modal");}
-function openWalletScreen(title,html){openModal(title,html);$("modal-backdrop").classList.add("wallet-view-backdrop");$("modal").classList.add("wallet-view-modal");}
+function openWalletScreen(title,html){openModal(title,html);$("modal-title").innerHTML='<span class="wallet-view-brand"><img src="/icons/pi-tracker-logo.webp" alt=""> <span>Pi Tracker</span></span>';$("modal-backdrop").classList.add("wallet-view-backdrop");$("modal").classList.add("wallet-view-modal");}
 function closeModal(){$("modal-backdrop").classList.add("hidden");$("modal-backdrop").classList.remove("wallet-view-backdrop");$("modal").classList.remove("wallet-view-modal");}
 function db(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:"id"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function localAll(){const d=await db();return new Promise((res,rej)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
