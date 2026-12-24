@@ -58,3 +58,6 @@
 .wallet-view-modal .lookup-claimable-top b{min-width:110px;text-align:right;color:var(--text)}
 .wallet-view-modal .lookup-claimable-top span{flex:1;font-weight:700;color:#d7e2f2}
 .wallet-view-modal .lookup-footer{padding-bottom:6px}
+
+/* Keep the emphasized wallet-address term visually aligned with surrounding text. */
+.address-term{font-size:.88em;font-weight:600;letter-spacing:0;white-space:nowrap;vertical-align:baseline}
