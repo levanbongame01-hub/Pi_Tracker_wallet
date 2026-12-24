@@ -61,3 +61,8 @@
 
 /* Keep the emphasized wallet-address term visually aligned with surrounding text. */
 .address-term{font-size:1em;font-weight:inherit;letter-spacing:0;white-space:nowrap;vertical-align:baseline}
+
+/* Branded header for the full-screen wallet lookup. */
+.wallet-view-modal .modal-head h2{display:flex;align-items:center;min-height:42px;font-size:18px;letter-spacing:-.35px}
+.wallet-view-brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-size:18px;font-weight:800;letter-spacing:-.35px}
+.wallet-view-brand img{display:block;width:40px;height:40px;object-fit:cover;border-radius:11px;box-shadow:0 4px 14px #0006}
