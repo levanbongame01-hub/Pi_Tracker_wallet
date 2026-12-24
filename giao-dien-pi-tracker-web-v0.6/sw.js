@@ -1,4 +1,4 @@
-const CACHE_NAME="pi-tracker-v7";
+const CACHE_NAME="pi-tracker-v8";
 const CORE_ASSETS=["/","/index.html","/styles.css","/app.js","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/pi-tracker-logo.webp"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(CORE_ASSETS);await self.skipWaiting();})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("pi-tracker-")&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.clients.claim();})()));
